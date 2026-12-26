@@ -1,0 +1,36 @@
+{
+  "name": "pe-na-areia",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm build && wrangler d1 migrations apply pe-na-areia --local && wrangler dev",
+    "build": "vite build",
+    "preparar": "node scripts/preparar.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc && tsc -p servidor",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.12.1",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  }
+}

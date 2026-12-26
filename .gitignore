@@ -6,3 +6,8 @@ dist/
 .DS_Store
 *.log
 turma.local.js
+
+test-results/
+playwright-report/
+.e2e/
+viagem.local.json

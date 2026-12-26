@@ -1,0 +1,11 @@
+{
+  "name": "Praia de janeiro",
+  "password": "maresia",
+  "people": [
+    { "id": "caio", "name": "Caio", "nickname": "Caio", "character": "caramelo", "admin": true },
+    { "id": "ana", "name": "Ana", "nickname": "Ana", "character": "piramide" },
+    { "id": "bia", "name": "Bia", "nickname": "Bia", "character": "coracao" },
+    { "id": "davi", "name": "Davi", "nickname": "Davi", "character": "gaviao" },
+    { "id": "lia", "name": "Lia", "nickname": "Lia", "character": "onigiri" }
+  ]
+}

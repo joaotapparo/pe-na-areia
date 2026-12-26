@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pe-na-areia",
+  "main": "servidor/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pe-na-areia", "database_id": "a02e8461-649a-4758-a2f6-bc9230605dda", "migrations_dir": "migrations" }
+  ],
+  "assets": { "directory": "./dist", "run_worker_first": ["/v1/*"] }
+}

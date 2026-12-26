@@ -1,0 +1,12 @@
+{
+  "name": "Pé na Areia",
+  "short_name": "Pé na Areia",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b070a",
+  "theme_color": "#0b070a",
+  "icons": [
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icone-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
