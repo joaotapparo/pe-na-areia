@@ -4,6 +4,11 @@ Divide os gastos de uma viagem entre amigos. Você manda o link e a senha no gru
 
 No ar em https://pe-na-areia.joaotapparo.workers.dev
 
+<p align="center">
+  <a href="docs/pe-na-areia.mp4"><img src="docs/pe-na-areia.gif" width="320" alt="Demonstração: a pessoa entra com a senha, escolhe o personagem, lança um jantar, tira quem não foi e quita o acerto com um Pix"></a><br>
+  <a href="docs/pe-na-areia.mp4">Ver com som</a>. Nomes e gastos são inventados.
+</p>
+
 - **Compartilhado ou pessoal**, até item por item na mesma compra.
 - **Pessoal é pessoal:** o servidor não entrega para ninguém, nem para o administrador, o gasto que a pessoa pagou para si mesma.
 - **Sem sinal na praia:** o gasto fica guardado no celular e sobe quando a rede volta.
