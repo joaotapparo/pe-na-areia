@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pé na Areia · mockup</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body { padding: 48px 40px 80px; background: linear-gradient(115deg, #3b1130, #d13b8f 60%, #ef6aa0) fixed; }
+  body > h1 { font-size: 120px; }
+  a { color: inherit; }
+  .intro { max-width: 60ch; margin: 22px 0 44px; }
+  .telas { display: flex; flex-wrap: wrap; gap: 48px 36px; }
+  figure { width: 390px; }
+  iframe { width: 390px; height: 800px; border: 0; display: block; background: var(--preto); }
+  h2 { margin: 64px 0 24px; font-size: 56px !important; }
+  .pc figure { width: 800px; height: 575px; }
+  .pc iframe { width: 1280px; height: 800px; transform: scale(0.625); transform-origin: 0 0; }
+  figcaption { margin-bottom: 14px; }
+  figcaption strong { font: 400 32px/1 var(--letreiro); display: block; }
+</style>
+<script>if (matchMedia('(max-width: 700px)').matches) location.replace('app.html')</script>
+</head>
+<body>
+<h1 class="letreiro">Pé na Areia</h1>
+<p class="intro">Todas as telas funcionam: toque, digite, marque um Pix. Cada quadro é independente e volta ao começo quando a página recarrega. <a href="app.html">Abrir em tela cheia</a></p>
+<h2 class="pincel">No celular</h2>
+<div class="telas" id="telas"></div>
+<h2 class="pincel">No computador</h2>
+<div class="telas pc" id="pc"></div>
+<script>
+  const telas = [['entrar', 'Entrar', 'A senha que foi no grupo'], ['nome', 'Quem é você', 'Cada pessoa vira um personagem'], ['gastos', 'Gastos', 'Sol feliz: você recebe'], ['deve', 'Gastos de quem deve', 'Sol suando: você deve'], ['lancar', 'Novo gasto', 'Toque num personagem para tirar alguém'], ['itens', 'Compra com vários itens', 'Toque num item para dizer de quem é'], ['acertodeve', 'Acerto', 'Toque em “Já paguei”']]
+  const pc = [['gastos', 'Página dupla', 'Gastos e acerto na mesma tela'], ['entrar', 'Entrar', 'A capa ocupa a altura toda'], ['nome', 'Quem é você', 'Escolha um e veja a tela abrir'], ['lancar', 'Novo gasto', 'O que foi de um lado, quem divide do outro'], ['itens', 'Compra com vários itens', 'O item abre numa janela no meio'], ['deve', 'Quem deve', 'O Pix a fazer já aparece ao lado']]
+  const quadros = (l) => l.map(([h, t, d]) => `<figure><figcaption><strong>${t}</strong>${d}</figcaption><iframe src="app.html#${h}" title="${t}" loading="lazy"></iframe></figure>`).join('')
+  document.getElementById('telas').innerHTML = quadros(telas)
+  document.getElementById('pc').innerHTML = quadros(pc)
+</script>
+</body>
+</html>
