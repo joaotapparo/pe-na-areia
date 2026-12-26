@@ -13,6 +13,7 @@ No ar em https://pe-na-areia.joaotapparo.workers.dev
 - **Pessoal é pessoal:** o servidor não entrega para ninguém, nem para o administrador, o gasto que a pessoa pagou para si mesma.
 - **Sem sinal na praia:** o gasto fica guardado no celular e sobe quando a rede volta.
 - **Acerto em poucos Pix**, com a chave de quem recebe e um botão para marcar como pago.
+- **Admin** para quem criou a viagem: vê quem já entrou, cuida da turma, corrige gastos e exporta tudo para o Excel.
 
 O visual está em [`DESIGN.md`](DESIGN.md) e o mockup em [`mockup/`](mockup).
 
@@ -41,7 +42,7 @@ set -a; . ./.dev.vars; set +a
 pnpm preparar
 ```
 
-Abra http://localhost:8787 e entre com a senha do arquivo. `viagem.local.json` fica fora do git, porque tem os nomes e a senha. Rodar `preparar` de novo muda nomes e senha sem apagar gastos nem PINs. Com `--manter-senha`, a senha que está valendo fica como está.
+Abra http://localhost:8787 e entre com a senha do arquivo. `viagem.local.json` fica fora do git, porque tem os nomes e a senha. Rodar `preparar` de novo muda nomes e senha sem apagar gastos nem PINs, mas desfaz o que foi mudado na tela de admin. Com `--manter-senha`, a senha que está valendo fica como está.
 
 Quem viaja em casal pode ser uma pessoa só no sistema, com `"weight": 2`: entra em cada divisão com duas partes.
 

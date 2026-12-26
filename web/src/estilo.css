@@ -74,7 +74,9 @@ h2.pincel { padding: 12px 6px 2px; transform: rotate(-2deg); transform-origin: l
 .situacao .valor { font-size: clamp(58px, 17.5vw, 74px); margin: 10px 0 14px; }
 .situacao .valor.longo { font-size: 50px; }
 .situacao p.conta { font-weight: 600; background: var(--preto); display: inline-block; padding: 5px 10px; font-size: 16px; }
-.situacao .quem { font-weight: 700; background: var(--preto); color: #fff; padding: 0 12px; position: absolute; left: 12px; top: 12px; }
+.situacao .quem { font-weight: 700; background: var(--preto); color: #fff; padding: 0 12px; }
+.quens { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; }
+.situacao .quem.adm { background: var(--sol); color: var(--preto); }
 
 .gastos { display: grid; gap: 7px; }
 .gastos button { width: 100%; display: grid; grid-template-columns: 74px 1fr auto; align-items: center; text-align: left; padding: 0 14px 0 0; background: var(--branco); color: var(--preto); min-height: 74px; }
@@ -340,7 +342,7 @@ dialog.missao::backdrop { background: rgb(11 7 10 / 0.94); }
   .dupla { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   .pagina { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .situacao { height: 330px; padding: 24px; }
-  .situacao .quem { display: none; }
+  .quens { display: none; }
   .situacao .arte { width: min(26vw, 330px); height: min(26vw, 330px); right: -26px; top: -30px; }
   .situacao .baixo { left: 26px; bottom: 26px; }
   .situacao .pincel { font-size: 52px; }
@@ -389,3 +391,21 @@ dialog.missao::backdrop { background: rgb(11 7 10 / 0.94); }
 .cada small { font-size: 16px; opacity: 0.85; }
 .festa:has(> :nth-child(6)) { gap: 6px; }
 .festa:has(> :nth-child(6)) .quadro { width: min(14vw, 130px); }
+
+.manchete.adm { background: var(--rosa); }
+.manchete.adm .arte { overflow: visible; }
+.selo { display: inline-block; font-size: 16px; font-weight: 700; padding: 1px 8px; background: var(--menta); }
+.selo.falta { background: var(--sol); }
+.saldo th, .saldo td { padding: 11px 4px; }
+.saldo td:first-child { overflow-wrap: anywhere; }
+.saldo .menos { color: var(--rosa); font-weight: 700; }
+.saldo .mais { color: var(--menta); font-weight: 700; }
+.mesa { padding: 0 6px; }
+.mesa .dica { margin-top: 12px; }
+.rotulo { font-weight: 700; margin-bottom: 10px; }
+.turma.so-arte { grid-template-columns: repeat(4, 1fr); }
+.turma.so-arte button { height: 82px; }
+.turma.so-arte .arte { height: 72px; margin: 0; }
+.turma.so-arte [aria-pressed='true'] { box-shadow: inset 0 0 0 5px var(--sol); }
+.escolha.quatro { grid-template-columns: repeat(4, 1fr); }
+.festa { flex-wrap: wrap; }

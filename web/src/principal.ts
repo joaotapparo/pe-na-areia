@@ -1,11 +1,13 @@
 import './estilo.css'
 import { acerto, type Item } from '../../comum/conta'
-import type { Gasto, Sessao } from '../../comum/esquemas'
+import { planilha } from '../../comum/planilha'
+import { abasDaViagem } from '../../comum/relatorio'
+import { PERSONAGENS, type Gasto, type Personagem, type Sessao } from '../../comum/esquemas'
 import { pedir, Recusa, SemSinal } from './api'
 import { Deposito } from './deposito'
 import { animar, calmo, confete, contar, cortar, crescerDe, pular, tremer, voarMoedas } from './movimento'
-import { cara, estado, eu, ficha, fundo, largo, mundo, novoItem, pessoa, saldoDeTodos, todos, verbo, voce, type Tela } from './mundo'
-import { cada, folhaDaConta, folhaDoGasto, folhaDoItem, telas } from './telas'
+import { cara, estado, eu, ficha, fundo, largo, mundo, novoItem, pessoa, saldoDeTodos, todos, verbo, voce, type FichaPessoa, type Tela } from './mundo'
+import { cada, folhaDaConta, folhaDaPessoa, folhaDaViagem, folhaDoGasto, folhaDoItem, telas } from './telas'
 import { centavosDe, diaDe, esc, reais } from './texto'
 
 const pegar = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null
@@ -61,7 +63,7 @@ function puxar() {
 
 function atualizar() {
   puxar()
-  if (mundo.tela !== 'gastos' && mundo.tela !== 'acerto') return
+  if (mundo.tela !== 'gastos' && mundo.tela !== 'acerto' && mundo.tela !== 'admin') return
   if (folha.open || missao.open || ocupado) pendente = true
   else mostrar()
 }
@@ -91,10 +93,10 @@ const alvoDoHistorico = (): Tela => ((history.state as { tela?: Tela } | null)?.
 function ir(tela: Tela) {
   const antes = alvoDoHistorico()
   mostrar(tela)
-  if (tela === 'lancar' || tela === 'acerto') {
+  if (tela !== 'gastos') {
     if (antes === 'gastos') history.pushState({ tela }, '')
     else history.replaceState({ tela }, '')
-  } else if (tela === 'gastos' && antes !== 'gastos') history.back()
+  } else if (antes !== 'gastos') history.back()
 }
 
 addEventListener('popstate', () => {
@@ -123,6 +125,8 @@ function explicar(e: unknown): string {
     limite_excedido: 'Muitas tentativas. Espere 15 minutos.',
     sem_viagem: 'A viagem ainda não foi criada.',
     acerto_mudou: 'O acerto mudou. Confira o valor novo.',
+    pessoa_em_uso: 'Essa pessoa está em algum gasto ou Pix. Tire ela de lá antes.',
+    viagem_cheia: 'A viagem já tem 12 pessoas.',
     nao_autorizado: 'Entre de novo com a senha da viagem.',
   }
   return frases[e.codigo] ?? 'Não deu certo. Tente de novo.'
@@ -307,7 +311,7 @@ function pintarPin(c: HTMLInputElement) {
   })
 }
 
-const ajustar = (caminho: string, metodo: string, dados: unknown, pronto: string) =>
+const ajustar = (caminho: string, metodo: string, dados: unknown, pronto: string, invalido = 'Use de 4 a 60 letras ou números.') =>
   tentar(
     async () => {
       await deposito.emOrdem(() => pedir(metodo, caminho, dados))
@@ -315,8 +319,46 @@ const ajustar = (caminho: string, metodo: string, dados: unknown, pronto: string
       folha.close()
       avisar(pronto)
     },
-    (texto, e) => erro(e instanceof Recusa && e.codigo === 'corpo_invalido' ? 'Use de 4 a 60 letras ou números.' : texto, undefined, 'erro-conta'),
+    (texto, e) => erro(e instanceof Recusa && e.codigo === 'corpo_invalido' ? invalido : texto, undefined, 'erro-conta'),
   )
+
+function abrirPessoa(f: FichaPessoa) {
+  mundo.fichaPessoa = f
+  folha.innerHTML = folhaDaPessoa(f)
+  if (!folha.open) folha.showModal()
+}
+
+function escolher(el: HTMLElement) {
+  for (const b of el.parentElement?.children ?? []) b.setAttribute('aria-pressed', String(b === el))
+  pular(el.querySelector('.arte'))
+}
+
+function salvarPessoa() {
+  const f = mundo.fichaPessoa
+  if (!f) return
+  const nickname = pegar<HTMLInputElement>('papelido')?.value.trim() ?? ''
+  const name = pegar<HTMLInputElement>('pnome')?.value.trim() || nickname
+  if (!nickname) return erro('Falta o apelido.', 'papelido', 'erro-conta')
+  void ajustar(`/pessoas/${f.id}`, 'PUT', { name, nickname, character: f.character, weight: f.weight }, f.nova ? `${nickname} entrou na viagem` : 'Pessoa salva', 'Confira os dados.')
+}
+
+async function exportar() {
+  const nome = `${estado().trip.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'viagem'} ${diaDe(new Date())}.xlsx`
+  const arquivo = new File([planilha(abasDaViagem(estado()))], nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [arquivo] })) {
+    try {
+      return await navigator.share({ files: [arquivo] })
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return
+    }
+  }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(arquivo)
+  a.download = nome
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000)
+  avisar('Planilha baixada')
+}
 
 const acoes: Record<string, (v: string, el: HTMLElement) => void> = {
   ir: (v) => {
@@ -407,6 +449,35 @@ const acoes: Record<string, (v: string, el: HTMLElement) => void> = {
   pago: (_, el) => void pagar(el),
   despagar: (v) => void despagar(v),
   zerar: (v) => void ajustar('/zerar-pin', 'POST', { person_id: v }, `PIN de ${pessoa(v).nickname} zerado`),
+  pessoa: (v) => {
+    const { id, name, nickname, character, weight } = pessoa(v)
+    abrirPessoa({ id, nova: false, name, nickname, character, weight })
+  },
+  novaPessoa: () => {
+    const usados = new Set(estado().people.map((p) => p.character))
+    abrirPessoa({ id: `p-${crypto.randomUUID()}`, nova: true, name: '', nickname: '', character: PERSONAGENS.find((k) => !usados.has(k)) ?? 'milho', weight: 1 })
+  },
+  personagem: (v, el) => {
+    if (mundo.fichaPessoa) mundo.fichaPessoa.character = v as Personagem
+    escolher(el)
+  },
+  peso: (v, el) => {
+    if (mundo.fichaPessoa) mundo.fichaPessoa.weight = Number(v)
+    escolher(el)
+  },
+  tirarPessoa: (v, el) => {
+    if (!el.dataset.certeza) {
+      el.dataset.certeza = 'sim'
+      el.textContent = 'Tirar mesmo?'
+      return tremer(el)
+    }
+    void ajustar(`/pessoas/${v}`, 'DELETE', undefined, `${pessoa(v).nickname} saiu da viagem`)
+  },
+  viagem: () => {
+    folha.innerHTML = folhaDaViagem()
+    folha.showModal()
+  },
+  exportar: () => void exportar(),
   sair: () => {
     if (deposito.esperando) return erro('Tem gasto esperando sinal. Saia depois que ele subir.', undefined, 'erro-conta')
     void tentar(
@@ -487,6 +558,8 @@ document.addEventListener('submit', (e) => {
     senha: () => void entrarComSenha(),
     item: adicionarItem,
     pix: () => void ajustar('/eu', 'PUT', { pix_key: pegar<HTMLInputElement>('chave')?.value.trim() || null }, 'Chave Pix salva'),
+    pessoa: salvarPessoa,
+    nomeviagem: () => void ajustar('/viagem', 'PUT', { name: pegar<HTMLInputElement>('nomeviagem')?.value ?? '' }, 'Nome salvo', 'Escreva o nome da viagem.'),
     novasenha: () => void ajustar('/senha', 'PUT', { password: pegar<HTMLInputElement>('novasenha')?.value ?? '' }, 'Senha trocada. Avise o grupo'),
   }
   envios[(e.target as HTMLFormElement).dataset.form ?? '']?.()

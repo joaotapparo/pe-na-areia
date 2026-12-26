@@ -1,8 +1,9 @@
 import { pesosDe, saldos, type Item } from '../../comum/conta'
-import type { Estado, Gasto, Pessoa, Sessao } from '../../comum/esquemas'
+import type { Estado, Gasto, Personagem, Pessoa, Sessao } from '../../comum/esquemas'
 import { Arte } from './arte'
 
-export type Tela = 'entrar' | 'nome' | 'pin' | 'gastos' | 'lancar' | 'acerto'
+export type Tela = 'entrar' | 'nome' | 'pin' | 'gastos' | 'lancar' | 'acerto' | 'admin'
+export type FichaPessoa = { id: string; nova: boolean; name: string; nickname: string; character: Personagem; weight: number }
 export type Ficha = { id: string | null; original: Gasto | null; day: string; description: string; payer_id: string; items: Item[]; varios: boolean }
 
 export const mundo = {
@@ -11,6 +12,7 @@ export const mundo = {
   escolhido: '',
   estado: null as Estado | null,
   ficha: null as Ficha | null,
+  fichaPessoa: null as FichaPessoa | null,
   novos: new Set<string>(),
   semSinal: false,
   esperando: (() => false) as (id: string) => boolean,
@@ -30,11 +32,8 @@ export function ficha(): Ficha {
 
 export const eu = () => estado().me
 export const todos = () => estado().people.map((p) => p.id)
-export function pessoa(id: string): Pessoa {
-  const p = estado().people.find((x) => x.id === id)
-  if (!p) throw new Error(`pessoa ${id}`)
-  return p
-}
+const quemSaiu = (id: string): Pessoa => ({ id, name: 'Quem saiu', nickname: 'Quem saiu', character: 'drinque', weight: 1, has_pin: false, pix_key: null, is_admin: false })
+export const pessoa = (id: string): Pessoa => estado().people.find((x) => x.id === id) ?? quemSaiu(id)
 export const souAdmin = () => pessoa(eu()).is_admin
 export const voce = (id: string, maiuscula = false) => (id === eu() ? (maiuscula ? 'Você' : 'você') : pessoa(id).nickname)
 export const pesos = () => pesosDe(estado().people)

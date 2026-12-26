@@ -61,9 +61,21 @@ export const Arte = (() => {
     return c('M-80 74Q20 60 90 70T220 72V300H-80Z', '#ffad55') + `<g transform="translate(39 8) scale(0.64)">${colar(COR.menta)}${rainha}</g><g transform="translate(-4 3) scale(0.68)">${colar(COR.branco)}${farao}</g>`
   }
 
+  function gelo(x: number, y: number, a: number) { return `<g transform="translate(${x} ${y}) rotate(${a})">${f('M-7 -7H7V7H-7Z', '#e8fbf7', 1.6)}${t('M-3.500 -3.500H1M-3.500 -3.500V0', 1.3, COR.azul)}</g>` }
+  function limao(x: number, y: number, r: number) { return f(bola(x, y, r), '#3f9e62', 1.9) + c(bola(x, y, r * 0.8), COR.branco) + Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * 6.283, p = (g: number, q: number) => `${n(x + Math.cos(g) * r * q)} ${n(y + Math.sin(g) * r * q)}`; return c(`M${p(a + 0.45, 0.12)}L${p(a + 0.1, 0.7)}Q${p(a + 0.45, 0.8)} ${p(a + 0.8, 0.7)}Z`, '#8fd77f') }).join('') }
+  const drinque = () => c('M-40 92Q50 82 140 92V240H-40Z', '#2a4693') + f('M60 60L72 10 76 11 65 60Z', COR.magenta, 1.8) +
+    g('balanca', 40, 60, `<g transform="rotate(-24 34 22)">${f('M33 20L35 20 37 62 35 62Z', COR.caramelo, 1.4)}${f('M10 26Q14 6 34 5Q54 6 58 26Q50 22 46 27Q40 21 34 27Q28 21 22 27Q17 22 10 26Z', COR.laranja, 2)}${t('M34 5Q22 12 22 27M34 5Q46 12 46 27M34 5V27', 1.4)}</g>`) +
+    f('M22 40H78L72 88Q71 93 66 93H34Q29 93 28 88Z', '#d9f5ef', 2.6) + c('M24.800 51H75.200L70.800 86Q70 90.500 66 90.500H34Q30 90.500 29.200 86Z', COR.menta) + g('boia', 40, 57, gelo(40, 57, 14)) + g('boia outro', 58, 62, gelo(58, 62, -18)) + limao(44, 76, 9.5) + limao(61, 80, 7.5) + t('M27.500 46L31.500 80', 2.2, COR.branco) + limao(79, 40, 12) + t('M22 40H70', 2.6) + g('oculos', 48, 58, `<g transform="translate(48 59) scale(0.72)">${lentes(0, 0, COR.magenta)}</g>`) + t('M40 74Q50 82 59 73', 2.6)
+
+  const milho = () => {
+    let graos = ''
+    for (let y = 0; y < 12; y++) for (let x = -3; x <= 3; x++) { const m = 14 * Math.sqrt(1 - ((y - 6.4) / 8.2) ** 2) / 3.1; if (y > 1 || Math.abs(x) < 3) graos += f(bola(x * m, -36 + y * 5.6 + Math.abs(x) * 0.5, m * 0.52, 2.9), (x + y) % 5 ? COR.sol : '#ffd45e', 1.1) }
+    return `<g transform="translate(51 50) rotate(24)">${f('M-2.500 28H2.500V56H-2.500Z', COR.caramelo, 1.8)}${f('M0 -44Q17 -38 17 0Q17 30 0 34Q-17 30 -17 0Q-17 -38 0 -44Z', '#e8930c', 2.6)}${graos}${f('M-1 38Q-30 34 -27 -4Q-12 6 -1 38Z', '#58b36b', 2.2)}${f('M1 38Q31 36 30 -10Q12 4 1 38Z', '#58b36b', 2.2)}${f('M0 40Q-15 30 -9 8Q8 20 0 40Z', '#8fd77f', 2)}${t('M-22 6Q-10 18 -3 33M25 2Q12 16 4 33', 1.3)}</g>` + g('oculos', 58, 38, `<g transform="translate(58 38) rotate(8) scale(0.66)">${lentes(0, 0, COR.magenta)}</g>`) + t('M46 54Q53 61 60 56', 2.4) + t('M16 22Q12 16 17 11M24 17Q20 11 25 6M85 66Q90 71 87 77', 2, COR.branco)
+  }
+
   const pix = () => g('mao', 40, 100, `<g transform="rotate(10 50 50)">${f('M30 8Q30 3 35 3H67Q72 3 72 8V92Q72 97 67 97H35Q30 97 30 92Z', COR.preto, 2.6)}${f('M34 13H68V84H34Z', COR.menta, 1.8)}${c('M34 13H52L34 46Z', '#d9f5ef')}${t('M46 8H56', 2, COR.branco)}${f(bola(51, 44, 13), COR.sol, 2.2)}${t('M44.500 44.500L49.500 49.500 58 39', 3.6)}${f('M40 66H62V74H40Z', COR.magenta, 1.8)}${t('M47 90.500H55', 2.2, COR.branco)}</g>` + f('M8 96Q6 74 20 64L34 55Q40 53 40 58Q39 62 32 67L36 70Q42 76 37 84L30 104H8Z', COR.caramelo, 2.4) + t('M32 67Q27 71 26 77', 1.8)) + g('pisca', 50, 50, t('M80 20Q88 17 91 9M85 31Q93 32 98 28M20 26Q13 22 11 14M17 37Q9 37 4 32', 2.4, COR.branco))
 
-  const LISTA: Record<Desenho, [() => string, string]> = { pix: [pix, COR.lilas], piramide: [piramide, COR.roxo], coracao: [coracao, COR.azul], gaviao: [gaviao, COR.laranja], onigiri: [onigiri, COR.lilas], faraos: [faraos, COR.rosa],  sol: [() => sol(false), COR.lilas], kombi: [kombi, COR.rosa], caramelo: [caramelo, COR.magenta], solTriste: [() => sol(true), COR.magenta] }
+  const LISTA: Record<Desenho, [() => string, string]> = { pix: [pix, COR.lilas], piramide: [piramide, COR.roxo], coracao: [coracao, COR.azul], gaviao: [gaviao, COR.laranja], onigiri: [onigiri, COR.lilas], faraos: [faraos, COR.rosa], milho: [milho, COR.roxo], drinque: [drinque, COR.azul],  sol: [() => sol(false), COR.lilas], kombi: [kombi, COR.rosa], caramelo: [caramelo, COR.magenta], solTriste: [() => sol(true), COR.magenta] }
   return {
     fundo: (k: Desenho) => LISTA[k][1],
     svg: (k: Desenho, encaixe = 'xMidYMid meet', vivo = false) => `<svg class="arte ${vivo ? 'vivo' : ''}" viewBox="0 0 100 100" preserveAspectRatio="${encaixe}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" style="overflow:visible">${LISTA[k][0]()}</svg>`,

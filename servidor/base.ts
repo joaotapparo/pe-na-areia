@@ -15,6 +15,8 @@ export type CodigoErro =
   | "pin_errado"
   | "limite_excedido"
   | "acerto_mudou"
+  | "pessoa_em_uso"
+  | "viagem_cheia"
   | "sem_viagem"
   | "erro_interno";
 

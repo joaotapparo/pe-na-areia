@@ -1,7 +1,8 @@
 import { acerto, cabecas, particular, partes, total, type Item, type Pix } from '../../comum/conta'
-import type { Gasto, Pagamento, PessoaNome } from '../../comum/esquemas'
+import { MAXIMO_DE_PESSOAS, PERSONAGENS, type Gasto, type Pagamento, type PessoaNome } from '../../comum/esquemas'
+import { itensComuns, resumo } from '../../comum/relatorio'
 import { Arte } from './arte'
-import { cara, estado, eu, ficha, fundo, largo, mundo, pessoa, pesos, saldoDeTodos, souAdmin, todos, verbo, voce, type Tela } from './mundo'
+import { cara, estado, eu, ficha, fundo, largo, mundo, pessoa, pesos, saldoDeTodos, souAdmin, todos, verbo, voce, type FichaPessoa, type Tela } from './mundo'
 import { esc, lista, nomeDoDia, numero, reais } from './texto'
 
 const tamanho = (p: string) => (p.length > 10 ? 'g3' : p.length > 6 ? 'g2' : 'g1')
@@ -42,7 +43,7 @@ export function divisao(i: Item) {
 const conta = () => esc(pessoa(eu()).nickname)
 const sinal = () => (mundo.semSinal ? '<p class="barra-sinal" role="status">Sem sinal. O que você lançar fica guardado aqui e sobe depois.</p>' : '')
 const barra = () =>
-  `<div class="barra"><p class="letreiro">Pé na Areia</p><p class="pincel">${esc(estado().trip)}</p><button class="texto" data-conta-minha>${conta()}</button>${mundo.tela === 'lancar' ? '' : '<button class="botao" data-novo>Lançar gasto</button>'}</div>`
+  `<div class="barra"><p class="letreiro">Pé na Areia</p><p class="pincel">${esc(estado().trip)}</p>${souAdmin() && mundo.tela !== 'admin' ? '<button class="texto" data-ir="admin">Admin</button>' : ''}<button class="texto" data-conta-minha>${conta()}</button>${mundo.tela === 'lancar' ? '' : '<button class="botao" data-novo>Lançar gasto</button>'}</div>`
 
 function linhaGasto(g: Gasto, k: number) {
   const parte = partes(g, pesos())[eu()] ?? 0
@@ -77,14 +78,9 @@ function acertar() {
   pix.sort((a, b) => meu(b) - meu(a))
   const juntos = expenses.filter((g) => !particular(g))
   const manchete = pix.length ? `${pix.length} Pix e<br>acabou` : juntos.length ? 'Todo<br>mundo quite' : 'Nada para<br>acertar'
-  const linha = (p: string) => {
-    const pagou = juntos.filter((g) => g.payer_id === p).reduce((t, g) => t + g.items.filter((i) => !(i.people.length === 1 && i.people[0] === p)).reduce((s, i) => s + i.amount_cents, 0), 0)
-    const gastou = juntos.reduce((t, g) => t + (partes({ ...g, items: g.items.filter((i) => !(i.people.length === 1 && i.people[0] === g.payer_id)) }, pesos())[p] ?? 0), 0)
-    return `<tr><td>${esc(voce(p, true))}</td><td class="num">${reais(pagou)}</td><td class="num">${reais(gastou)}</td></tr>`
-  }
   return `<header class="quadro manchete">${Arte.svg('pix', undefined, true)}<h1 class="letreiro">${manchete}</h1></header>
     <ul class="pix">${pix.map(linhaPix).join('')}${payments.map(linhaPago).join('')}</ul>
-    <section style="padding:0 6px"><h2 class="pincel" style="padding-left:0">Como ficou cada um</h2><table><thead><tr><th>Quem</th><th>Pagou</th><th>Gastou</th></tr></thead><tbody>${todos().map(linha).join('')}</tbody></table><p class="dica" style="margin-top:12px">Gasto pessoal que a própria pessoa pagou fica de fora.</p></section>`
+    <section style="padding:0 6px"><h2 class="pincel" style="padding-left:0">Como ficou cada um</h2><table><thead><tr><th>Quem</th><th>Pagou</th><th>Gastou</th></tr></thead><tbody>${resumo(estado()).map((x) => `<tr><td>${esc(voce(x.id, true))}</td><td class="num">${reais(x.pagou)}</td><td class="num">${reais(x.gastou)}</td></tr>`).join('')}</tbody></table><p class="dica" style="margin-top:12px">Gasto pessoal que a própria pessoa pagou fica de fora.</p></section>`
 }
 
 function gastos() {
@@ -94,7 +90,7 @@ function gastos() {
   const gastou = e.expenses.reduce((t, g) => t + (partes(g, pesos())[eu()] ?? 0), 0)
   const recentes = [...e.expenses].sort((a, b) => b.day.localeCompare(a.day) || b.created_at.localeCompare(a.created_at))
   const dias = [...new Set(recentes.map((g) => g.day))]
-  const lado = `<header class="quadro situacao ${s < 0 ? 'deve' : ''}">${Arte.svg(s < 0 ? 'solTriste' : 'sol', undefined, true)}<button class="quem" data-conta-minha>${conta()}</button>
+  const lado = `<header class="quadro situacao ${s < 0 ? 'deve' : ''}">${Arte.svg(s < 0 ? 'solTriste' : 'sol', undefined, true)}<div class="quens"><button class="quem" data-conta-minha>${conta()}</button>${souAdmin() ? '<button class="quem adm" data-ir="admin">Admin</button>' : ''}</div>
     <div class="baixo"><p class="pincel">${s < 0 ? 'Você deve' : s > 0 ? 'Você recebe' : 'Você está quite'}</p><p class="valor letreiro num ${grande(s)}" data-saldo="${Math.abs(s)}">${reais(s)}</p><p class="conta">Pagou ${reais(pagou)} e gastou ${reais(gastou)}</p></div></header>
     ${dias.map((d) => `<section><h2 class="pincel" style="margin-bottom:8px">${nomeDoDia(d)}</h2><ul class="gastos">${recentes.filter((g) => g.day === d).map(linhaGasto).join('')}</ul></section>`).join('') || `<div class="vazio">${Arte.svg('kombi', undefined, true)}<p>Nenhum gasto ainda. Quem pagou o primeiro?</p></div>`}`
   if (largo.matches) return `${barra()}${sinal()}<main class="dupla"><div class="pagina">${lado}</div><aside class="pagina">${acertar()}</aside></main>`
@@ -122,6 +118,32 @@ function lancar() {
     <p class="erro" id="erro" role="alert" hidden style="padding:0 6px"></p></div></main><footer class="pe"><button class="botao" data-salvar>${f.id ? 'Salvar gasto' : 'Lançar gasto'}</button></footer>`
 }
 
+function linhaPessoa(p: ReturnType<typeof pessoa>, k: number) {
+  const peso = p.weight > 1 ? `, vale por ${p.weight}` : ''
+  return `<li style="--i:${k}"><button data-pessoa="${p.id}"><span class="cara" style="${fundo(p.id)}">${cara(p.id)}</span><span class="meio"><strong>${esc(p.nickname)}</strong><small>${esc(p.name === p.nickname ? '' : p.name)}${p.name === p.nickname ? peso.slice(2).replace('vale', 'Vale') : peso}</small></span><span class="dir"><b class="selo ${p.has_pin ? '' : 'falta'}">${p.has_pin ? 'Já entrou' : 'Sem PIN'}</b><br><small>${p.pix_key ? 'tem chave Pix' : 'sem chave Pix'}</small></span></button></li>`
+}
+
+function admin() {
+  if (!souAdmin()) return gastos()
+  const e = estado()
+  const entrou = e.people.filter((p) => p.has_pin).length
+  const itens = itensComuns(e)
+  const total = itens.reduce((s, x) => s + x.item.amount_cents, 0)
+  const comuns = new Set(itens.map((x) => x.gasto.id))
+  const recentes = e.expenses.filter((g) => comuns.has(g.id)).sort((a, b) => b.day.localeCompare(a.day) || b.created_at.localeCompare(a.created_at))
+  const faltam = acerto(saldoDeTodos())
+  const sinalDe = (v: number) => (v > 0 ? `+${numero(v)}` : v < 0 ? `−${numero(v)}` : '0,00')
+  const turmaToda = `<header class="quadro manchete adm">${Arte.svg('kombi', undefined, true)}<h1 class="letreiro">${entrou} de ${e.people.length}<br>dentro</h1></header>
+    <section><h2 class="pincel">Turma</h2><ul class="gastos">${e.people.map(linhaPessoa).join('')}</ul></section>
+    ${e.people.length < MAXIMO_DE_PESSOAS ? '<button class="botao" data-nova-pessoa>Adicionar pessoa</button>' : ''}<button class="botao outro" data-viagem>Nome e senha da viagem</button>`
+  const financas = `<section><h2 class="pincel">Finanças</h2><div class="quadro quanto"><p class="pincel">Total da viagem</p><p class="grana num ${grande(total)}">${reais(total)}</p></div></section>
+    <section class="mesa"><table class="saldo"><thead><tr><th>Quem</th><th>Pagou</th><th>Gastou</th><th>Saldo</th></tr></thead><tbody>${resumo(e).map((x) => `<tr><td>${esc(pessoa(x.id).nickname)}</td><td class="num">${numero(x.pagou)}</td><td class="num">${numero(x.gastou)}</td><td class="num ${x.saldo < 0 ? 'menos' : x.saldo > 0 ? 'mais' : ''}">${sinalDe(x.saldo)}</td></tr>`).join('')}</tbody></table>
+    <p class="dica">${faltam.length ? `${faltam.length === 1 ? 'Falta 1 Pix' : `Faltam ${faltam.length} Pix`}, somando ${reais(faltam.reduce((s, p) => s + p.amount_cents, 0))}.` : 'Nenhum Pix faltando.'} O que cada um pagou só para si não aparece aqui nem na planilha.</p></section>
+    <button class="botao" data-exportar>Exportar para o Excel</button>
+    <section><h2 class="pincel">Todos os gastos</h2>${recentes.length ? `<ul class="gastos">${recentes.map(linhaGasto).join('')}</ul>` : '<p class="dica" style="padding:0 6px">Nenhum gasto compartilhado ainda.</p>'}</section>`
+  return `${largo.matches ? barra() : ''}${sinal()}<div class="topo"><p class="pincel">Admin</p><button class="texto" data-ir="gastos">Ver gastos</button></div><main class="dupla"><div class="pagina">${turmaToda}</div><div class="pagina">${financas}</div></main>`
+}
+
 const gente = () => mundo.sessao?.people ?? []
 const fundoNome = (p: PessoaNome) => `background:${Arte.fundo(p.character)}`
 
@@ -142,6 +164,7 @@ export const telas: Record<Tela, () => string> = {
   },
   gastos,
   lancar,
+  admin,
   acerto: () => (largo.matches ? gastos() : `${sinal()}<div class="topo"><p class="pincel">Acerto</p><button class="texto" data-ir="gastos">Ver gastos</button></div><main>${acertar()}</main>`),
 }
 
@@ -160,10 +183,30 @@ export function folhaDoGasto(g: Gasto) {
 
 export function folhaDaConta() {
   const p = pessoa(eu())
-  const outros = estado().people.filter((x) => x.id !== p.id)
-  const cuidar = `<div class="ajuste"><h3>Quem esqueceu o PIN?</h3><ul>${outros.map((x) => `<li><span>${esc(x.nickname)}</span>${x.has_pin ? `<button class="texto" data-zerar="${x.id}">Zerar PIN</button>` : '<span class="dica">Ainda não entrou</span>'}</li>`).join('')}</ul></div>
-    <form class="ajuste" data-form="novasenha"><label class="campo"><span>Trocar a senha da viagem</span><input id="novasenha" autocomplete="off" autocapitalize="none" placeholder="Senha nova" maxlength="60"></label><button class="botao outro">Trocar senha</button></form>`
   return `<div class="dentro"><h2 class="pincel" style="padding:0">${esc(p.nickname)}</h2>
     <form class="ajuste" data-form="pix"><label class="campo"><span>Sua chave Pix</span><input id="chave" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="77" placeholder="Celular, e-mail, CPF ou aleatória" value="${esc(p.pix_key ?? '')}"></label><p class="dica">Só quem está na viagem vê.</p><button class="botao">Salvar chave</button></form>
-    ${p.is_admin ? cuidar : ''}<p class="erro" id="erro-conta" role="alert" hidden></p><div class="duplo"><button class="botao outro" data-sair>Sair</button><button class="botao outro" data-fechar>Fechar</button></div></div>`
+    <p class="erro" id="erro-conta" role="alert" hidden></p><div class="duplo"><button class="botao outro" data-sair>Sair</button><button class="botao outro" data-fechar>Fechar</button></div></div>`
+}
+
+export function folhaDaPessoa(f: FichaPessoa) {
+  const p = pessoa(f.id)
+  const minha = f.id === eu()
+  const escolha = PERSONAGENS.map((k) => `<button type="button" data-personagem="${k}" aria-pressed="${k === f.character}" aria-label="${k}" style="background:${Arte.fundo(k)}">${Arte.svg(k)}</button>`).join('')
+  const pesos = [1, 2, 3, 4].map((n) => `<button type="button" data-peso="${n}" aria-pressed="${n === f.weight}">${n}</button>`).join('')
+  return `<form class="dentro" data-form="pessoa"><h2 class="pincel" style="padding:0">${f.nova ? 'Nova pessoa' : esc(p.nickname)}</h2>
+    ${f.nova ? '' : `<p>${p.has_pin ? 'Já criou o PIN' : 'Ainda não criou o PIN'} e ${p.pix_key ? 'cadastrou a chave Pix' : 'não cadastrou a chave Pix'}.</p>`}
+    <label class="campo"><span>Apelido</span><input id="papelido" autocomplete="off" maxlength="24" value="${esc(f.nickname)}"></label>
+    <label class="campo"><span>Nome</span><input id="pnome" autocomplete="off" maxlength="40" value="${esc(f.name)}"></label>
+    <div><p class="rotulo">Personagem</p><div class="turma so-arte" role="group" aria-label="Personagem">${escolha}</div></div>
+    <div><p class="rotulo">Vale por quantas pessoas?</p><div class="escolha quatro" role="group" aria-label="Vale por quantas pessoas">${pesos}</div>${f.nova ? '' : '<p class="dica" style="margin-top:8px">Mudar isso refaz a conta dos gastos já lançados.</p>'}</div>
+    <p class="erro" id="erro-conta" role="alert" hidden></p><button class="botao">${f.nova ? 'Adicionar' : 'Salvar'}</button>
+    ${f.nova || minha ? '' : `<div class="duplo">${p.has_pin ? `<button type="button" class="botao outro" data-zerar="${f.id}">Zerar PIN</button>` : ''}<button type="button" class="botao outro" data-tirar-pessoa="${f.id}">Tirar</button></div>`}
+    <button type="button" class="texto" data-fechar>Fechar</button></form>`
+}
+
+export function folhaDaViagem() {
+  return `<div class="dentro"><h2 class="pincel" style="padding:0">Viagem</h2>
+    <form class="ajuste" data-form="nomeviagem"><label class="campo"><span>Nome da viagem</span><input id="nomeviagem" autocomplete="off" maxlength="40" value="${esc(estado().trip)}"></label><button class="botao outro">Salvar nome</button></form>
+    <form class="ajuste" data-form="novasenha"><label class="campo"><span>Trocar a senha</span><input id="novasenha" autocomplete="off" autocapitalize="none" placeholder="Senha nova" maxlength="60"></label><p class="dica">Quem já entrou continua dentro.</p><button class="botao outro">Trocar senha</button></form>
+    <p class="erro" id="erro-conta" role="alert" hidden></p><button class="botao" data-fechar>Fechar</button></div>`
 }

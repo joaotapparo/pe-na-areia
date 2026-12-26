@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { acerto, pesosDe, saldos } from "../comum/conta";
-import { esquemaEu, esquemaGasto, esquemaPagamento, esquemaSenha, esquemaZerar } from "../comum/esquemas";
-import { autenticar, esquecerTentativas } from "./acesso";
-import { agora, corpo, falhar, novaVersao, selarSenha, type Ambiente, type Contexto } from "./base";
+import { esquemaEu, esquemaGasto, esquemaPagamento } from "../comum/esquemas";
+import { autenticar } from "./acesso";
+import { agora, corpo, falhar, novaVersao, type Ambiente, type Contexto } from "./base";
 import { compras, estadoDe, lerTudo, podeMudar, type LinhaGasto } from "./dados";
 
 const idDaRota = (c: Contexto) => {
@@ -22,10 +22,6 @@ async function conferirPessoas(c: Contexto, ids: string[]) {
   const existe = new Set(results.map((p) => p.id));
   if (!ids.every((i) => existe.has(i))) falhar(400, "referencia_invalida");
 }
-
-const soAdmin = (c: Contexto) => {
-  if (!c.get("admin")) falhar(403, "nao_permitido");
-};
 
 export const viagem = new Hono<Ambiente>()
   .use(autenticar)
@@ -88,26 +84,5 @@ export const viagem = new Hono<Ambiente>()
   .put("/eu", async (c) => {
     const { pix_key } = await corpo(c, esquemaEu);
     await c.env.DB.batch([c.env.DB.prepare("UPDATE people SET pix_key = ? WHERE id = ?").bind(pix_key, c.get("eu")), novaVersao(c.env.DB)]);
-    return c.body(null, 204);
-  })
-  .put("/senha", async (c) => {
-    soAdmin(c);
-    const { password } = await corpo(c, esquemaSenha);
-    await c.env.DB.batch([
-      c.env.DB.prepare("UPDATE trip SET password_hash = ? WHERE id = 1").bind(await selarSenha(c.env.SEGREDO, password)),
-      c.env.DB.prepare("DELETE FROM sessions WHERE person_id IS NULL"),
-    ]);
-    return c.body(null, 204);
-  })
-  .post("/zerar-pin", async (c) => {
-    soAdmin(c);
-    const { person_id } = await corpo(c, esquemaZerar);
-    if (person_id === c.get("eu")) falhar(403, "nao_permitido");
-    await c.env.DB.batch([
-      c.env.DB.prepare("UPDATE people SET pin_hash = NULL WHERE id = ?").bind(person_id),
-      c.env.DB.prepare("DELETE FROM sessions WHERE person_id = ?").bind(person_id),
-      esquecerTentativas(c.env.DB, `pin:${person_id}`),
-      novaVersao(c.env.DB),
-    ]);
     return c.body(null, 204);
   });

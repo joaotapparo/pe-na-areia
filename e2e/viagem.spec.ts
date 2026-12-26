@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
@@ -143,7 +144,9 @@ test("o botão voltar do celular volta para os gastos", async () => {
 
 test("administrador zera o PIN e a pessoa cria outro", async () => {
   await caio.goBack();
-  await caio.locator("[data-conta-minha]").first().click();
+  await caio.getByRole("button", { name: "Admin" }).click();
+  await expect(caio.locator(".manchete.adm")).toContainText("2 de 6");
+  await caio.locator('[data-pessoa="ana"]').click();
   await caio.locator('[data-zerar="ana"]').click();
   await expect(caio.locator("#folha")).toBeHidden();
   await conferir(ana);
@@ -154,6 +157,40 @@ test("administrador zera o PIN e a pessoa cria outro", async () => {
   await expect(ana.getByText("Crie um PIN de 4 números")).toBeVisible();
   await ana.locator("#pin").fill("4444");
   await expect(saldo(ana)).toBeVisible();
+});
+
+test("administrador cria, muda e tira pessoa", async () => {
+  await caio.getByRole("button", { name: "Adicionar pessoa" }).click();
+  await caio.getByLabel("Apelido").fill("Zecão");
+  await caio.locator('[data-peso="2"]').click();
+  await caio.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(caio.getByRole("button", { name: /Zecão.*Vale por 2/ })).toBeVisible();
+  await caio.getByRole("button", { name: /Zecão/ }).click();
+  await caio.getByLabel("Apelido").fill("Zé");
+  await caio.locator('[data-personagem="drinque"]').click();
+  await caio.getByRole("button", { name: "Salvar" }).click();
+  await caio.getByRole("button", { name: /^Zé/ }).click();
+  await caio.getByRole("button", { name: "Tirar" }).click();
+  await caio.getByRole("button", { name: "Tirar mesmo?" }).click();
+  await expect(caio.getByRole("button", { name: /^Zé/ })).toHaveCount(0);
+  await caio.locator('[data-pessoa="ana"]').click();
+  await caio.getByRole("button", { name: "Tirar" }).click();
+  await caio.getByRole("button", { name: "Tirar mesmo?" }).click();
+  await expect(caio.getByRole("alert")).toContainText("está em algum gasto");
+  await caio.locator("#folha [data-fechar]").click();
+});
+
+test("exporta a planilha sem o gasto pessoal, e só o administrador vê a tela", async () => {
+  await caio.evaluate(() => Object.defineProperty(navigator, "canShare", { value: () => false }));
+  const baixando = caio.waitForEvent("download");
+  await caio.getByRole("button", { name: "Exportar para o Excel" }).click();
+  const d = await baixando;
+  expect(d.suggestedFilename()).toMatch(/^Praia de janeiro \d{4}-\d\d-\d\d\.xlsx$/);
+  await d.saveAs("test-results/planilha.xlsx");
+  const texto = readFileSync("test-results/planilha.xlsx", "utf8");
+  expect(texto).toContain("Mercado");
+  expect(texto).not.toContain("Boné");
+  await expect(ana.getByRole("button", { name: "Admin" })).toHaveCount(0);
 });
 
 test("PIN errado avisa e outra pessoa não vê o que era pessoal", async ({ browser }) => {
