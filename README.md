@@ -36,7 +36,9 @@ set -a; . ./.dev.vars; set +a
 pnpm preparar
 ```
 
-Abra http://localhost:8787 e entre com a senha do arquivo. `viagem.local.json` fica fora do git, porque tem os nomes e a senha. Rodar `preparar` de novo muda nomes e senha sem apagar gastos nem PINs.
+Abra http://localhost:8787 e entre com a senha do arquivo. `viagem.local.json` fica fora do git, porque tem os nomes e a senha. Rodar `preparar` de novo muda nomes e senha sem apagar gastos nem PINs. Com `--manter-senha`, a senha que está valendo fica como está.
+
+Quem viaja em casal pode ser uma pessoa só no sistema, com `"weight": 2`: entra em cada divisão com duas partes.
 
 Conferir tudo: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
 

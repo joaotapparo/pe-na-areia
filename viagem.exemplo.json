@@ -6,6 +6,7 @@
     { "id": "ana", "name": "Ana", "nickname": "Ana", "character": "piramide" },
     { "id": "bia", "name": "Bia", "nickname": "Bia", "character": "coracao" },
     { "id": "davi", "name": "Davi", "nickname": "Davi", "character": "gaviao" },
-    { "id": "lia", "name": "Lia", "nickname": "Lia", "character": "onigiri" }
+    { "id": "lia", "name": "Lia", "nickname": "Lia", "character": "onigiri" },
+    { "id": "tios", "name": "Tios", "nickname": "Tios do sul", "character": "faraos", "weight": 2 }
   ]
 }

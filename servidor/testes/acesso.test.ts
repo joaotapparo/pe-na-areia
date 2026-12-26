@@ -63,6 +63,14 @@ describe("acesso", () => {
     expect((await estado(ana)).people.find((p) => p.id === "ana")?.has_pin).toBe(true);
   });
 
+  it("preparar sem senha mantém a que vale e acrescenta gente", async () => {
+    const pessoas = (await estado(await entrar("caio"))).people.map(({ id, name, nickname, character, is_admin }) => ({ id, name, nickname, character, admin: is_admin }));
+    const people = [...pessoas, { id: "tios", name: "Tios", nickname: "Tios", character: "faraos", weight: 2 }];
+    expect((await pedir("POST", "/preparar", { name: "Praia", people }, "", { authorization: `Bearer ${env.SEGREDO}` })).status).toBe(204);
+    expect((await estado(await entrar("tios"))).people.at(-1)).toMatchObject({ id: "tios", weight: 2, is_admin: false });
+    expect((await estado(await entrar("caio"))).people).toHaveLength(6);
+  });
+
   it("recusa mudança vinda de outro site", async () => {
     const ana = await entrar("ana");
     expect((await pedir("PUT", "/eu", { pix_key: "x" }, ana, { origin: "https://outro.site" })).status).toBe(403);

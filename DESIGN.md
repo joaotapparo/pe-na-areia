@@ -22,7 +22,7 @@ Gente que recebeu o link no grupo, na praia, com uma mão livre. Cada tela respo
 
 ## 3. Personagens
 
-Cada pessoa da viagem é um personagem, e ele nasce do apelido: caramelo de topete com um raio, pirâmide que pesca, coração partido, gavião, onigiri. Aparece onde a pessoa aparece (lista, divisão, acerto), sempre com o apelido por perto. O apelido é o nome em todo o sistema; o nome de verdade só aparece na escolha do personagem. Gente nova ganha desenho novo; não repetir com outra cor.
+Cada pessoa da viagem é um personagem, e ele nasce do apelido: caramelo de topete com um raio, pirâmide que pesca, coração partido, gavião, onigiri, casal de faraós. Aparece onde a pessoa aparece (lista, divisão, acerto), sempre com o apelido por perto. O apelido é o nome em todo o sistema; o nome de verdade só aparece na escolha do personagem. Gente nova ganha desenho novo; não repetir com outra cor. Casal que divide a conta é um personagem só, com os dois no desenho, e os verbos vão para o plural.
 
 Quem não é pessoa: o sol mostra a situação (sorri quando você recebe, sua quando você deve), o celular é do acerto, a kombi é a viagem.
 

@@ -384,4 +384,8 @@ dialog.missao::backdrop { background: rgb(11 7 10 / 0.94); }
 .ajuste { display: grid; gap: 10px; padding-top: 4px; }
 .ajuste h3 { font-size: 18px; }
 .ajuste li { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #35292f; }
-.vazio { padding: 20px 6px; }
+.vazio { padding: 20px 6px; text-align: center; }
+.vazio .arte { height: 180px; width: 220px; margin: 0 auto 16px; overflow: hidden; background: var(--rosa); clip-path: polygon(0 2%, 100% 0, 98.5% 98%, 1.5% 100%); }
+.cada small { font-size: 16px; opacity: 0.85; }
+.festa:has(> :nth-child(6)) { gap: 6px; }
+.festa:has(> :nth-child(6)) .quadro { width: min(14vw, 130px); }

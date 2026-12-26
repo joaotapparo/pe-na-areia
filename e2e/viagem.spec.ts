@@ -44,8 +44,8 @@ test("senha errada não entra", async ({ page }) => {
 test("gasto de um aparece no celular do outro sem recarregar", async ({ browser }) => {
   caio = await celular(browser, "Caio");
   ana = await celular(browser, "Ana");
-  await lancar(caio, "50000", "Mercado");
-  await expect(saldo(caio)).toHaveText("R$ 400,00");
+  await lancar(caio, "70000", "Mercado", async () => expect(caio.locator("#cada")).toContainText("R$ 100,00 para cada um dos 7"));
+  await expect(saldo(caio)).toHaveText("R$ 600,00");
   await expect(ana.locator(".gastos").getByText("Mercado")).toBeVisible({ timeout: 12_000 });
   await expect(saldo(ana)).toHaveText("R$ 100,00");
   await expect(ana.getByText("Você deve")).toBeVisible();
@@ -68,7 +68,7 @@ test("compra com itens divididos de jeitos diferentes", async () => {
   await caio.locator("[data-novo]").click();
   await caio.getByLabel("O que foi?").fill("Feira");
   await caio.locator("[data-separar]").click();
-  for (const [n, v] of [["Carne", "10000"], ["Protetor", "3000"]] as const) {
+  for (const [n, v] of [["Carne", "14000"], ["Protetor", "3000"]] as const) {
     await caio.getByLabel("Nome do item").fill(n);
     await caio.getByLabel("Valor do item").pressSequentially(v);
     await caio.getByRole("button", { name: "Adicionar item" }).click();
@@ -78,7 +78,7 @@ test("compra com itens divididos de jeitos diferentes", async () => {
   await caio.locator('#folha [data-dono="ana"]').click();
   await caio.getByRole("button", { name: "Pronto" }).click();
   await caio.locator("[data-salvar]").click();
-  await expect(saldo(caio)).toHaveText("R$ 510,00");
+  await expect(saldo(caio)).toHaveText("R$ 750,00");
   await conferir(ana);
   await expect(saldo(ana)).toHaveText("R$ 150,00");
 });

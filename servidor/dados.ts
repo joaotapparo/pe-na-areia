@@ -2,7 +2,7 @@ import { soDeQuemPagou, type Item } from "../comum/conta";
 import type { Estado, Gasto, Pagamento, Personagem, Pessoa } from "../comum/esquemas";
 
 export type LinhaGasto = { id: string; day: string; description: string; payer_id: string; items: string; created_by: string; created_at: string };
-type LinhaPessoa = { id: string; name: string; nickname: string; character: Personagem; pix_key: string | null; is_admin: number; has_pin: number };
+type LinhaPessoa = { id: string; name: string; nickname: string; character: Personagem; weight: number; pix_key: string | null; is_admin: number; has_pin: number };
 
 const itens = (l: LinhaGasto) => JSON.parse(l.items) as Item[];
 
@@ -18,7 +18,7 @@ function mostrarPara(gasto: LinhaGasto, eu: string, admin: boolean): Gasto[] {
 export async function lerTudo(db: D1Database) {
   const [viagem, pessoas, gastos, pagamentos] = await db.batch([
     db.prepare("SELECT name, version FROM trip WHERE id = 1"),
-    db.prepare("SELECT id, name, nickname, character, pix_key, is_admin, pin_hash IS NOT NULL AS has_pin FROM people ORDER BY position"),
+    db.prepare("SELECT id, name, nickname, character, weight, pix_key, is_admin, pin_hash IS NOT NULL AS has_pin FROM people ORDER BY position"),
     db.prepare("SELECT id, day, description, payer_id, items, created_by, created_at FROM expenses WHERE deleted_at IS NULL ORDER BY created_at, id"),
     db.prepare("SELECT id, from_id, to_id, amount_cents, created_at FROM payments WHERE deleted_at IS NULL ORDER BY created_at, id"),
   ]);

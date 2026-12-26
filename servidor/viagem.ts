@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { acerto, saldos } from "../comum/conta";
+import { acerto, pesosDe, saldos } from "../comum/conta";
 import { esquemaEu, esquemaGasto, esquemaPagamento, esquemaSenha, esquemaZerar } from "../comum/esquemas";
 import { autenticar, esquecerTentativas } from "./acesso";
 import { agora, corpo, falhar, novaVersao, selarSenha, type Ambiente, type Contexto } from "./base";
@@ -64,7 +64,7 @@ export const viagem = new Hono<Ambiente>()
     for (let vez = 0; vez < 5; vez++) {
       const t = await lerTudo(c.env.DB);
       if (t.payments.some((x) => x.id === p.id)) return c.body(null, 204);
-      const devido = acerto(saldos(t.people.map((x) => x.id), compras(t.expenses), t.payments));
+      const devido = acerto(saldos(pesosDe(t.people), compras(t.expenses), t.payments));
       if (!devido.some((x) => x.from_id === p.from_id && x.to_id === p.to_id && x.amount_cents === p.amount_cents)) falhar(409, "acerto_mudou");
       const [gravou] = await c.env.DB.batch([
         c.env.DB.prepare(

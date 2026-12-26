@@ -1,4 +1,4 @@
-import { saldos, type Item } from '../../comum/conta'
+import { pesosDe, saldos, type Item } from '../../comum/conta'
 import type { Estado, Gasto, Pessoa, Sessao } from '../../comum/esquemas'
 import { Arte } from './arte'
 
@@ -37,7 +37,9 @@ export function pessoa(id: string): Pessoa {
 }
 export const souAdmin = () => pessoa(eu()).is_admin
 export const voce = (id: string, maiuscula = false) => (id === eu() ? (maiuscula ? 'Você' : 'você') : pessoa(id).nickname)
-export const saldoDeTodos = () => saldos(todos(), estado().expenses, estado().payments)
+export const pesos = () => pesosDe(estado().people)
+export const verbo = (id: string, um: string, varios: string) => (id !== eu() && (pesos()[id] ?? 1) > 1 ? varios : um)
+export const saldoDeTodos = () => saldos(pesos(), estado().expenses, estado().payments)
 export const cara = (id: string, vivo = false) => Arte.svg(pessoa(id).character, undefined, vivo)
 export const fundo = (id: string) => `background:${Arte.fundo(pessoa(id).character)}`
 export const novoItem = (name = '', amount_cents = 0): Item => ({ name, amount_cents, personal: false, people: todos() })

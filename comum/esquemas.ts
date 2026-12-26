@@ -25,13 +25,13 @@ export const esquemaPin = z.strictObject({ person_id: idPessoa, pin: z.string().
 export const esquemaEu = z.strictObject({ pix_key: texto(77).nullable() });
 export const esquemaZerar = z.strictObject({ person_id: idPessoa });
 
-export const PERSONAGENS = ["caramelo", "piramide", "coracao", "gaviao", "onigiri"] as const;
+export const PERSONAGENS = ["caramelo", "piramide", "coracao", "gaviao", "onigiri", "faraos"] as const;
 
 export const esquemaViagem = z.strictObject({
   name: texto(40),
-  password: z.string().trim().min(4).max(60),
+  password: z.string().trim().min(4).max(60).optional(),
   people: z
-    .array(z.strictObject({ id: idPessoa, name: texto(40), nickname: texto(24), character: z.enum(PERSONAGENS), admin: z.boolean().default(false) }))
+    .array(z.strictObject({ id: idPessoa, name: texto(40), nickname: texto(24), character: z.enum(PERSONAGENS), admin: z.boolean().default(false), weight: z.number().int().min(1).max(6).default(1) }))
     .min(2)
     .max(12)
     .refine((l) => new Set(l.map((p) => p.id)).size === l.length, "id repetido"),
@@ -39,7 +39,7 @@ export const esquemaViagem = z.strictObject({
 
 export type GastoNovo = z.infer<typeof esquemaGasto>;
 export type Personagem = (typeof PERSONAGENS)[number];
-export type PessoaNome = { id: string; name: string; nickname: string; character: Personagem; has_pin: boolean };
+export type PessoaNome = { id: string; name: string; nickname: string; character: Personagem; weight: number; has_pin: boolean };
 export type Pessoa = PessoaNome & { pix_key: string | null; is_admin: boolean };
 export type Gasto = GastoNovo & { id: string; created_by: string; created_at: string; can_edit: boolean };
 export type Pagamento = z.infer<typeof esquemaPagamento> & { created_at: string };

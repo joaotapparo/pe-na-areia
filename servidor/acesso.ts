@@ -52,7 +52,7 @@ export const autenticar = createMiddleware<Ambiente>(async (c, next) => {
 
 async function verSessao(c: Contexto, pessoa: string | null): Promise<Sessao> {
   const viagem = await c.env.DB.prepare("SELECT name FROM trip WHERE id = 1").first<{ name: string }>();
-  const { results } = await c.env.DB.prepare("SELECT id, name, nickname, character, pin_hash IS NOT NULL AS has_pin FROM people ORDER BY position").all<Omit<PessoaNome, "has_pin"> & { has_pin: number }>();
+  const { results } = await c.env.DB.prepare("SELECT id, name, nickname, character, weight, pin_hash IS NOT NULL AS has_pin FROM people ORDER BY position").all<Omit<PessoaNome, "has_pin"> & { has_pin: number }>();
   return { person_id: pessoa, trip: viagem?.name ?? "", people: results.map((p) => ({ ...p, has_pin: p.has_pin === 1 })) };
 }
 

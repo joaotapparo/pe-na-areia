@@ -4,7 +4,7 @@ import type { Gasto, Sessao } from '../../comum/esquemas'
 import { pedir, Recusa, SemSinal } from './api'
 import { Deposito } from './deposito'
 import { animar, calmo, confete, contar, cortar, crescerDe, pular, tremer, voarMoedas } from './movimento'
-import { cara, estado, eu, ficha, fundo, largo, mundo, novoItem, pessoa, saldoDeTodos, todos, voce, type Tela } from './mundo'
+import { cara, estado, eu, ficha, fundo, largo, mundo, novoItem, pessoa, saldoDeTodos, todos, verbo, voce, type Tela } from './mundo'
 import { cada, folhaDaConta, folhaDoGasto, folhaDoItem, telas } from './telas'
 import { centavosDe, diaDe, esc, reais } from './texto'
 
@@ -25,7 +25,7 @@ const deposito = new Deposito({
     for (const g of novos) mundo.novos.add(g.id)
     atualizar()
     const [g] = novos
-    if (g) avisar(novos.length > 1 ? `${novos.length} gastos novos` : `${pessoa(g.created_by).nickname} lançou ${g.description}`)
+    if (g) avisar(novos.length > 1 ? `${novos.length} gastos novos` : `${pessoa(g.created_by).nickname} ${verbo(g.created_by, 'lançou', 'lançaram')} ${g.description}`)
   },
   sinal: () => atualizar(),
   expulso: () => {

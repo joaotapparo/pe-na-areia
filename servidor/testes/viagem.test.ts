@@ -1,3 +1,4 @@
+import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { entrar, erro, estado, gasto, limpar, pedir, TURMA } from "./ajuda";
 
@@ -79,6 +80,14 @@ describe("pagamentos", () => {
     expect((await pedir("DELETE", `/pagamentos/${p.id}`, undefined, bia)).status).toBe(403);
     expect((await pedir("DELETE", `/pagamentos/${p.id}`, undefined, caio)).status).toBe(204);
     expect((await estado(bia)).payments).toHaveLength(0);
+  });
+
+  it("casal deve duas partes", async () => {
+    await env.DB.prepare("INSERT INTO people (id, name, nickname, character, position, weight) VALUES ('tios', 'Tios', 'Tios', 'faraos', 5, 2)").run();
+    const [caio, tios] = [await entrar("caio"), await entrar("tios")];
+    await lancar(caio, gasto("caio", 70000, [...TURMA, "tios"]));
+    expect((await pedir("POST", "/pagamentos", pix("tios", 10000), tios)).status).toBe(409);
+    expect((await pedir("POST", "/pagamentos", pix("tios", 20000), tios)).status).toBe(204);
   });
 
   it("quem paga e quem recebe marcando juntos conta uma vez só", async () => {

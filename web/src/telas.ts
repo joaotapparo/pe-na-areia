@@ -1,7 +1,7 @@
-import { acerto, particular, partes, total, type Item, type Pix } from '../../comum/conta'
+import { acerto, cabecas, particular, partes, total, type Item, type Pix } from '../../comum/conta'
 import type { Gasto, Pagamento, PessoaNome } from '../../comum/esquemas'
 import { Arte } from './arte'
-import { cara, estado, eu, ficha, fundo, largo, mundo, pessoa, saldoDeTodos, souAdmin, todos, voce, type Tela } from './mundo'
+import { cara, estado, eu, ficha, fundo, largo, mundo, pessoa, pesos, saldoDeTodos, souAdmin, todos, verbo, voce, type Tela } from './mundo'
 import { esc, lista, nomeDoDia, numero, reais } from './texto'
 
 const tamanho = (p: string) => (p.length > 10 ? 'g3' : p.length > 6 ? 'g2' : 'g1')
@@ -11,12 +11,15 @@ export function dizQuem(i: Item) {
   const [so] = i.people
   if (i.people.length === 1 && so) return so === eu() ? 'Só seu' : `Só de ${pessoa(so).nickname}`
   if (i.people.length === todos().length) return 'Todos'
-  return i.people.length > 3 ? `${i.people.length} pessoas` : lista(i.people.map((p) => voce(p)))
+  return i.people.length > 3 ? `${cabecas(i.people, pesos())} pessoas` : lista(i.people.map((p) => voce(p)))
 }
 
 export function cada(i: Item) {
-  const n = i.people.length
-  return `<strong class="num">${reais(Math.ceil(i.amount_cents / n))}</strong> ${n === 1 ? `tudo para ${esc(voce(i.people[0] ?? ''))}` : `para cada um dos ${n}`}`
+  const [so] = i.people
+  if (i.people.length === 1 && so) return `<strong class="num">${reais(i.amount_cents)}</strong> tudo para ${esc(voce(so))}`
+  const n = cabecas(i.people, pesos())
+  const casais = i.people.filter((p) => (pesos()[p] ?? 1) > 1).map((p) => `<br><small>${esc(voce(p, true))} ${verbo(p, 'paga', 'pagam')} ${pesos()[p]} partes</small>`)
+  return `<strong class="num">${reais(Math.ceil(i.amount_cents / n))}</strong> para cada um dos ${n}${casais.join('')}`
 }
 
 const turma = (acao: string, marcado: (p: string) => boolean, varios = false, menor = false) =>
@@ -27,7 +30,7 @@ const turma = (acao: string, marcado: (p: string) => boolean, varios = false, me
 export function divisao(i: Item) {
   const dono = i.people[0] ?? ''
   const pagou = ficha().payer_id
-  const nota = dono === pagou ? (dono === eu() ? 'Só você vê. Não entra no acerto.' : `Fica só para ${voce(dono)}. Não entra no acerto.`) : `${voce(dono, true)} fica devendo para ${voce(pagou)}.`
+  const nota = dono === pagou ? (dono === eu() ? 'Só você vê. Não entra no acerto.' : `Fica só para ${voce(dono)}. Não entra no acerto.`) : `${voce(dono, true)} ${verbo(dono, 'fica', 'ficam')} devendo para ${voce(pagou)}.`
   return `<div class="escolha" role="group" aria-label="De quem é o gasto"><button data-tipo="junto" aria-pressed="${!i.personal}">Compartilhado</button><button data-tipo="so" aria-pressed="${i.personal}">Pessoal</button></div>
     ${
       i.personal
@@ -42,9 +45,9 @@ const barra = () =>
   `<div class="barra"><p class="letreiro">Pé na Areia</p><p class="pincel">${esc(estado().trip)}</p><button class="texto" data-conta-minha>${conta()}</button>${mundo.tela === 'lancar' ? '' : '<button class="botao" data-novo>Lançar gasto</button>'}</div>`
 
 function linhaGasto(g: Gasto, k: number) {
-  const parte = partes(g)[eu()] ?? 0
+  const parte = partes(g, pesos())[eu()] ?? 0
   const so = particular(g)
-  const meio = mundo.esperando(g.id) ? 'Esperando sinal' : so ? (g.payer_id === eu() ? 'Só você vê' : `Só de ${pessoa(g.payer_id).nickname}`) : `${voce(g.payer_id, true)} pagou`
+  const meio = mundo.esperando(g.id) ? 'Esperando sinal' : so ? (g.payer_id === eu() ? 'Só você vê' : `Só de ${pessoa(g.payer_id).nickname}`) : `${voce(g.payer_id, true)} ${verbo(g.payer_id, 'pagou', 'pagaram')}`
   return `<li class="${so ? 'so' : ''} ${mundo.novos.has(g.id) ? 'novinho' : ''}" style="--i:${Math.min(k, 8)}"><button data-ver="${g.id}"><span class="cara" style="${fundo(g.payer_id)}">${cara(g.payer_id)}</span><span class="meio"><strong>${esc(g.description)}</strong><small>${esc(meio)}</small></span><span class="dir"><span class="preco num">${reais(total(g))}</span><br><small class="num">${so ? 'pessoal' : parte ? `sua parte ${numero(parte)}` : 'fora dessa'}</small></span></button></li>`
 }
 
@@ -53,13 +56,13 @@ function linhaPix(p: Pix, k: number) {
   const recebo = p.to_id === eu()
   const chave = `data-de="${p.from_id}" data-para="${p.to_id}" data-valor="${p.amount_cents}"`
   const temPix = pessoa(p.to_id).pix_key !== null
-  const nota = temPix ? '' : devo ? `${pessoa(p.to_id).nickname} ainda não cadastrou a chave Pix.` : recebo ? 'Cadastre sua chave para facilitar.' : ''
+  const nota = temPix ? '' : devo ? `${pessoa(p.to_id).nickname} ainda não ${verbo(p.to_id, 'cadastrou', 'cadastraram')} a chave Pix.` : recebo ? 'Cadastre sua chave para facilitar.' : ''
   const acoes = devo
     ? `<div class="acoes ${temPix ? '' : 'um'}">${temPix ? `<button class="botao outro" data-copiar="${p.to_id}">Copiar Pix</button>` : ''}<button class="botao" data-pago ${chave}>Já paguei</button></div>`
     : recebo
       ? `<div class="acoes ${temPix ? 'um' : ''}">${temPix ? '' : '<button class="botao outro" data-conta-minha>Minha chave</button>'}<button class="botao escuro" data-pago ${chave}>Já recebi</button></div>`
       : ''
-  return `<li class="quadro ${devo ? 'meu' : recebo ? 'meu recebe' : ''}" style="--i:${k}"><div class="dupla"><div style="${fundo(p.from_id)}">${cara(p.from_id)}</div><div class="meio"><span class="pincel">paga</span><span class="preco num">${reais(p.amount_cents)}</span></div><div style="${fundo(p.to_id)}">${cara(p.to_id)}</div></div><p class="frase">${esc(voce(p.from_id, true))} ${devo ? 'deve' : 'paga'} para ${esc(voce(p.to_id))}</p>${nota ? `<p class="nota">${esc(nota)}</p>` : ''}${acoes}</li>`
+  return `<li class="quadro ${devo ? 'meu' : recebo ? 'meu recebe' : ''}" style="--i:${k}"><div class="dupla"><div style="${fundo(p.from_id)}">${cara(p.from_id)}</div><div class="meio"><span class="pincel">paga</span><span class="preco num">${reais(p.amount_cents)}</span></div><div style="${fundo(p.to_id)}">${cara(p.to_id)}</div></div><p class="frase">${esc(voce(p.from_id, true))} ${devo ? 'deve' : verbo(p.from_id, 'paga', 'pagam')} para ${esc(voce(p.to_id))}</p>${nota ? `<p class="nota">${esc(nota)}</p>` : ''}${acoes}</li>`
 }
 
 function linhaPago(p: Pagamento) {
@@ -76,7 +79,7 @@ function acertar() {
   const manchete = pix.length ? `${pix.length} Pix e<br>acabou` : juntos.length ? 'Todo<br>mundo quite' : 'Nada para<br>acertar'
   const linha = (p: string) => {
     const pagou = juntos.filter((g) => g.payer_id === p).reduce((t, g) => t + g.items.filter((i) => !(i.people.length === 1 && i.people[0] === p)).reduce((s, i) => s + i.amount_cents, 0), 0)
-    const gastou = juntos.reduce((t, g) => t + (partes({ ...g, items: g.items.filter((i) => !(i.people.length === 1 && i.people[0] === g.payer_id)) })[p] ?? 0), 0)
+    const gastou = juntos.reduce((t, g) => t + (partes({ ...g, items: g.items.filter((i) => !(i.people.length === 1 && i.people[0] === g.payer_id)) }, pesos())[p] ?? 0), 0)
     return `<tr><td>${esc(voce(p, true))}</td><td class="num">${reais(pagou)}</td><td class="num">${reais(gastou)}</td></tr>`
   }
   return `<header class="quadro manchete">${Arte.svg('pix', undefined, true)}<h1 class="letreiro">${manchete}</h1></header>
@@ -88,12 +91,12 @@ function gastos() {
   const e = estado()
   const s = saldoDeTodos()[eu()] ?? 0
   const pagou = e.expenses.filter((g) => g.payer_id === eu()).reduce((t, g) => t + total(g), 0)
-  const gastou = e.expenses.reduce((t, g) => t + (partes(g)[eu()] ?? 0), 0)
+  const gastou = e.expenses.reduce((t, g) => t + (partes(g, pesos())[eu()] ?? 0), 0)
   const recentes = [...e.expenses].sort((a, b) => b.day.localeCompare(a.day) || b.created_at.localeCompare(a.created_at))
   const dias = [...new Set(recentes.map((g) => g.day))]
   const lado = `<header class="quadro situacao ${s < 0 ? 'deve' : ''}">${Arte.svg(s < 0 ? 'solTriste' : 'sol', undefined, true)}<button class="quem" data-conta-minha>${conta()}</button>
     <div class="baixo"><p class="pincel">${s < 0 ? 'Você deve' : s > 0 ? 'Você recebe' : 'Você está quite'}</p><p class="valor letreiro num ${grande(s)}" data-saldo="${Math.abs(s)}">${reais(s)}</p><p class="conta">Pagou ${reais(pagou)} e gastou ${reais(gastou)}</p></div></header>
-    ${dias.map((d) => `<section><h2 class="pincel" style="margin-bottom:8px">${nomeDoDia(d)}</h2><ul class="gastos">${recentes.filter((g) => g.day === d).map(linhaGasto).join('')}</ul></section>`).join('') || '<p class="vazio">Nenhum gasto ainda. Quem pagou o primeiro?</p>'}`
+    ${dias.map((d) => `<section><h2 class="pincel" style="margin-bottom:8px">${nomeDoDia(d)}</h2><ul class="gastos">${recentes.filter((g) => g.day === d).map(linhaGasto).join('')}</ul></section>`).join('') || `<div class="vazio">${Arte.svg('kombi', undefined, true)}<p>Nenhum gasto ainda. Quem pagou o primeiro?</p></div>`}`
   if (largo.matches) return `${barra()}${sinal()}<main class="dupla"><div class="pagina">${lado}</div><aside class="pagina">${acertar()}</aside></main>`
   return `${sinal()}<main>${lado}</main><footer class="pe abas"><button class="botao" data-novo>Lançar gasto</button><button class="botao outro" data-ir="acerto">Acerto</button></footer>`
 }
@@ -124,7 +127,7 @@ const fundoNome = (p: PessoaNome) => `background:${Arte.fundo(p.character)}`
 
 export const telas: Record<Tela, () => string> = {
   entrar: () => {
-    const poster = (['caramelo', 'piramide', 'coracao', 'gaviao', 'onigiri', 'kombi'] as const).map((k, i) => `<div class="quadro" style="--i:${i};background:${Arte.fundo(k)}">${Arte.svg(k, i < 3 ? 'xMidYMin meet' : 'xMidYMax meet', true)}</div>`)
+    const poster = (['caramelo', 'piramide', 'coracao', 'gaviao', 'onigiri', 'faraos'] as const).map((k, i) => `<div class="quadro" style="--i:${i};background:${Arte.fundo(k)}">${Arte.svg(k, i < 3 ? 'xMidYMin meet' : 'xMidYMax meet', true)}</div>`)
     return `<header class="poster">${poster.join('')}<div class="titulo"><h1 class="letreiro">Pé na<br>Areia</h1><p class="pincel">Bora pra praia</p></div></header>
       <main><form data-form="senha" class="pilha"><label class="campo"><span>Senha da viagem</span><input id="senha" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Está no grupo" maxlength="60"></label><p class="erro" id="erro" role="alert" hidden></p><button class="botao">Entrar</button></form></main>`
   },
@@ -149,10 +152,10 @@ export function folhaDoItem(k: number) {
 }
 
 export function folhaDoGasto(g: Gasto) {
-  return `<div class="dentro"><div><h2 class="pincel" style="padding:0 0 6px">${esc(g.description)}</h2><p class="grande num">${reais(total(g))}</p><p style="margin-top:8px">${esc(voce(g.payer_id, true))} pagou, ${nomeDoDia(g.day).toLowerCase()}${g.created_by === g.payer_id ? '' : `. ${esc(voce(g.created_by, true))} lançou`}</p></div>
+  return `<div class="dentro"><div><h2 class="pincel" style="padding:0 0 6px">${esc(g.description)}</h2><p class="grande num">${reais(total(g))}</p><p style="margin-top:8px">${esc(voce(g.payer_id, true))} ${verbo(g.payer_id, 'pagou', 'pagaram')}, ${nomeDoDia(g.day).toLowerCase()}${g.created_by === g.payer_id ? '' : `. ${esc(voce(g.created_by, true))} ${verbo(g.created_by, 'lançou', 'lançaram')}`}</p></div>
     ${g.items.length > 1 ? `<div><h3>Itens</h3><ul class="partes">${g.items.map((i) => `<li><span>${esc(i.name)}<br><small>${esc(dizQuem(i))}</small></span><span class="num">${reais(i.amount_cents)}</span></li>`).join('')}</ul></div>` : ''}
-    <div><h3>Parte de cada um</h3><ul class="partes">${Object.entries(partes(g)).map(([p, v]) => `<li><span>${esc(voce(p, true))}</span><span class="num">${reais(v)}</span></li>`).join('')}</ul></div>
-    ${g.can_edit ? `<div class="duplo"><button class="botao outro" data-editar="${g.id}">Editar</button><button class="botao outro" data-apagar="${g.id}">Apagar</button></div>` : `<p class="dica">Só ${esc(voce(g.created_by))} pode editar este gasto.</p>`}<button class="botao" data-fechar>Fechar</button></div>`
+    <div><h3>Parte de cada um</h3><ul class="partes">${Object.entries(partes(g, pesos())).map(([p, v]) => `<li><span>${esc(voce(p, true))}</span><span class="num">${reais(v)}</span></li>`).join('')}</ul></div>
+    ${g.can_edit ? `<div class="duplo"><button class="botao outro" data-editar="${g.id}">Editar</button><button class="botao outro" data-apagar="${g.id}">Apagar</button></div>` : `<p class="dica">Só ${esc(voce(g.created_by))} ${verbo(g.created_by, 'pode', 'podem')} editar este gasto.</p>`}<button class="botao" data-fechar>Fechar</button></div>`
 }
 
 export function folhaDaConta() {
